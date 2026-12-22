@@ -6,7 +6,8 @@ Skills for Claude Code around audio and video. Each skill lives in `plugins/avsk
 
 | Skill | What it does |
 |---|---|
-| [`explainer-clip`](plugins/avskills/skills/explainer-clip/SKILL.md) | Short explainer videos (1920x1080, about 2 minutes) from source material, in several languages: storyboard, build per language, subtitles, narration script, optional voice recordings, render to mp4. Animations hang on spoken words. |
+| [`explainer-clip`](plugins/avskills/skills/explainer-clip/SKILL.md) | Short explainer videos (1920x1080, about 2 minutes) from source material, in several languages: storyboard, build per language, subtitles, narration script, optional voice recordings, render to mp4. Animations hang on spoken words. Narration follows your own voice files if you have them. |
+| [`kris-voice`](plugins/avskills/skills/kris-voice/SKILL.md) | Kris Hermans' own voice in Dutch and English, written and spoken, with the AI patterns to avoid. Personal: use it as an example for your own voice files. |
 
 More skills for audio and video processing will follow.
 

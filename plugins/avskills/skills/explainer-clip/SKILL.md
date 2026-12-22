@@ -16,6 +16,7 @@ Part of [AVSkills](https://github.com/krishermans/AVSkills). The engine derives 
 | `scripts/init.mjs` | Copies `engine/` into a project and sets up `package.json` and `.gitignore`. Also the way to update the engine in a project. |
 | `engine/` | The engine: `clip.mjs` (build and render), `html.mjs` (scene building blocks), `runtime.js` (timeline helpers), `assets/` (base stylesheet), `themes/default/` |
 | `references/clip-format.md` | The contract of `clip.mjs` and `anim.js`, the helpers, themes, and a glossary of the engine's (Dutch) vocabulary. **Read before writing a clip.** |
+| `references/narration-voice.md` | How to write narration in the author's own voice: finding the voice, the checks, handling corrections. **Read before writing any narration, so before the storyboard.** |
 | `references/timsskills/` | Tim Dams' reference documents, verbatim: the visualisation catalogue, the motion techniques and the golden rules. Read `visualisaties.md` before building a new kind of scene and `technieken.md` for movements. |
 
 ## Set up a project (once)
@@ -29,17 +30,19 @@ Part of [AVSkills](https://github.com/krishermans/AVSkills). The engine derives 
 ## Make a clip
 
 1. **Source first.** Read the chapter or document the clip explains. The clip follows the source, never the reverse. Take code literally from the source's own examples; if an example the clip needs is missing, ask for it instead of inventing code.
-2. **Storyboard.** Propose a table: per scene what is seen and what the voice says. 6 to 8 scenes, one idea per scene, a prediction question about halfway (the viewer thinks, then the answer). Say what you add that is not in the source (an illustration, an invented number). **Do not build before the author agrees.**
-3. **Text in every language.** Write each language's narration directly in that language; do not translate. Spoken language, short sentences, and never read code out loud (say what it does).
-4. **Build.** Write `clip.mjs` and `anim.js` (see `references/clip-format.md`), then:
+2. **Voice.** Follow `references/narration-voice.md`: find the author's voice for every language of the clip and read it. The storyboard already contains spoken text, so this comes first.
+3. **Storyboard.** Propose a table: per scene what is seen and what the voice says. 6 to 8 scenes, one idea per scene, a prediction question about halfway (the viewer thinks, then the answer). Say what you add that is not in the source (an illustration, an invented number). **Do not build before the author agrees.**
+4. **Text in every language.** Write each language's narration directly in that language, in the author's voice for that language; do not translate. Run the checks of `references/narration-voice.md` before you show it. Spoken language, short sentences, and never read code out loud (say what it does).
+5. **Build.** Write `clip.mjs` and `anim.js` (see `references/clip-format.md`), then:
    `node engine/clip.mjs <clip-folder> <lang> stills`
    and look at `out/<lang>/stills/contact-sheet.jpg` and the individual stills. Done when every scene is right in every language: nothing overlaps or falls off screen, and every element appears on its word.
-5. **Render.** `node engine/clip.mjs <clip-folder> <lang> high` writes `out/<lang>/<name>-<lang>.mp4`, a cover and a `.srt`. It takes about twice the length of the clip. Use `render` instead of `high` for a quick draft.
-6. **Voice.** Every build rewrites `narration-<lang>.md` in the clip folder: one block per scene. The author records each block and saves it as `<clip-folder>/stem/<lang>/scene-01.m4a` (also `.wav` or `.mp3`), one per scene that has text. The next build trims silence and hangs the timing on the real durations. Without recordings the clip runs at reading speed with subtitles.
+6. **Render.** `node engine/clip.mjs <clip-folder> <lang> high` writes `out/<lang>/<name>-<lang>.mp4`, a cover and a `.srt`. It takes about twice the length of the clip. Use `render` instead of `high` for a quick draft.
+7. **Recordings.** Every build rewrites `narration-<lang>.md` in the clip folder: one block per scene. The author records each block and saves it as `<clip-folder>/stem/<lang>/scene-01.m4a` (also `.wav` or `.mp3`), one per scene that has text. The next build trims silence and hangs the timing on the real durations. Without recordings the clip runs at reading speed with subtitles.
 
 ## Rules the engine does not enforce
 
 - **Every step hangs on a word**: `op("s3", { nl: "never", en: "never" })`. The build stops when a hook word is not in the text. When you change the text, change the hook words too.
+- **The author's wording stays.** Do not polish narration the author wrote or approved; report what you would change.
 - **Seek-safe.** Only `zet`/`fromTo` and `tl.set` at absolute times. No `Math.random`, `Date.now`, CSS animations or `repeat: -1`: the renderer jumps to arbitrary times with several workers. See the golden rules in `references/timsskills/hyperframes-motor.md`.
 - **All local.** Fonts, images and scripts live in the theme or the engine; the render has no network. Never link Google Fonts or a CDN.
 - **Code width in `em`.** JetBrains Mono is 0.6 em wide and `ch` is wrong for it. `typ` and `markeer` already do this; use `ADV` when you measure code yourself.

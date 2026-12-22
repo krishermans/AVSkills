@@ -21,7 +21,9 @@ Source: `plugins/tims-skills/skills/filmpje-maken/motoren/hyperframes/`, commit 
 
 Original work of Kris Hermans: `engine/clip.mjs` (building from `clip.mjs` and `anim.js`, several languages, voice
 recordings and timing, subtitles, narration script, hook-word check, themes), `engine/html.mjs`, `scripts/init.mjs`, the
-workflow in `SKILL.md`, `references/clip-format.md`, and the default theme.
+workflow in `SKILL.md`, `references/clip-format.md`, `references/narration-voice.md`, the default theme, and the
+`kris-voice` skill. Its `slop-en.md` was distilled from `humanizer` (softaworks/agent-toolkit),
+`writing-clearly-and-concisely` (Strunk) and `no-ai-slop` (petergyang, MIT), as stated in that file.
 
 ## Fonts (SIL Open Font License 1.1)
 

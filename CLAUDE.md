@@ -15,7 +15,7 @@ LICENSE, NOTICE.md                  MIT for Kris; origin and third-party licence
 ## Rules
 
 - **Attribution stays honest.** Material from TimsSkills is listed in `NOTICE.md` as verbatim, derived or inherited. When you copy or derive more, add it there and keep `LICENSE-TimsSkills.txt` with it. The files in `references/timsskills/` stay byte-identical to Tim's; compare before changing anything near them.
-- **Public repo**: no PXL or other employer material (logos, house styles, internal documents), no keys. Themes for a specific organisation live in the project that uses them.
+- **Public repo**: no PXL or other employer material (logos, house styles, internal documents), no keys. Themes for a specific organisation live in the project that uses them. Exception, chosen by Kris: his own voice files live in `skills/kris-voice/`, the central place for them. Keep confidential content out of the examples.
 - **Fonts and images are local** and come with their licence text.
 - A skill is tested by running it in a scratch project: `node scripts/init.mjs <dir>`, then build a clip with `node engine/clip.mjs <clip> <lang> stills`.
 
