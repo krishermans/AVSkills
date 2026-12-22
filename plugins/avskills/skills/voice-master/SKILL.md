@@ -13,7 +13,7 @@ One script takes a recording through a fixed chain and prints what it measured. 
 node <this-skill>/scripts/master.mjs <file-or-folder>... [options]
 ```
 
-It needs Node.js 22 or newer, ffmpeg, and the DeepFilterNet binary. If the script says DeepFilterNet is missing, tell the user it is a 28 MB download from github.com/Rikorose/DeepFilterNet, and after their yes run the script once with `--setup` (tested build: macOS on Apple Silicon; it is checked against a fixed checksum and stored in `~/.cache/avskills/`). On other systems the user downloads `deep-filter` 0.5.6 and sets `DEEP_FILTER` to its path. `--basic` works without it, but leaves more noise.
+It needs Node.js 22 or newer, ffmpeg, and the DeepFilterNet binary. If the script says DeepFilterNet is missing, tell the user it is a 28 MB download from github.com/Rikorose/DeepFilterNet, and after their yes run the script once with `--setup` (tested build: macOS on Apple Silicon; it is checked against a fixed checksum and stored in `~/.cache/avskills/`). On Windows, see below. On other systems the user downloads `deep-filter` 0.5.6 and sets `DEEP_FILTER` to its path. `--basic` works without it, but leaves more noise.
 
 | Option | Default | What |
 |---|---|---|
@@ -27,6 +27,16 @@ It needs Node.js 22 or newer, ffmpeg, and the DeepFilterNet binary. If the scrip
 | `--force` | off | Replace existing output |
 
 Without `-o` the result is `<name>-master.wav` next to the source. From a folder called `raw/` it goes to the folder above, under the same name. A recording is never overwritten.
+
+## Windows (x64)
+
+Not tested yet; `--setup` does not work there, so the user sets it up once by hand. Do not install anything without asking.
+
+1. Node.js 22 or newer and ffmpeg: `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg`
+2. Download `deep-filter-0.5.6-x86_64-pc-windows-msvc.exe` (27 MB) from the [DeepFilterNet 0.5.6 release](https://github.com/Rikorose/DeepFilterNet/releases/tag/v0.5.6) and put it in a permanent folder. Windows may warn about an unknown publisher.
+3. Point the script to it, with the real path, and open a new terminal: `setx DEEP_FILTER "C:\Tools\deep-filter-0.5.6-x86_64-pc-windows-msvc.exe"`
+
+After that the commands and options are the same. If DeepFilterNet does not run, `--basic` needs only Node.js and ffmpeg. On the first run, check that `length` is equal before and after, and let the user listen with `--ab`.
 
 ## For an explainer-clip
 
