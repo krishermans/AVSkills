@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "avskills",
+  "description": "Skills for audio and video work with Claude Code.",
+  "owner": {
+    "name": "Kris Hermans"
+  },
+  "plugins": [
+    {
+      "name": "avskills",
+      "description": "Explainer clips in several languages from your own source material: storyboard, build, subtitles, narration script and render.",
+      "author": {
+        "name": "Kris Hermans"
+      },
+      "category": "productivity",
+      "source": "./plugins/avskills"
+    }
+  ]
+}

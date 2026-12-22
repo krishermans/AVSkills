@@ -1,0 +1,18 @@
+/* Default theme: neutral colours from assets/motor.css, Inter for text and JetBrains Mono for code.
+   Copy this folder to <project>/thema/<name>/ and change what you need: a theme is thema.css plus the files it uses
+   (fonts, logos, background images), all local, because the render has no network.
+   Optional theme.json: { "footerLogo": "logo.svg" } puts that image in the bottom-left corner of every scene
+   except the title and credits scenes (class .thema-voet, styled below). */
+@font-face { font-family: "Inter"; src: url(fonts/Inter-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "Inter"; src: url(fonts/Inter-Bold.ttf); font-weight: 600 800; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/JetBrainsMono-Regular.ttf); font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/JetBrainsMono-Bold.ttf); font-weight: 600 800; }
+:root {
+  --font-titel: "Inter", system-ui, sans-serif;
+  --font-tekst: "Inter", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", monospace;
+  --code-type-eigen: #f78c6c;
+}
+/* JetBrains Mono has ligatures; the engine measures code in em, so switch them off */
+.coderegel, .codeblok { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.thema-voet { position: absolute; left: 30px; bottom: 26px; width: 56px; height: 56px; opacity: .7; }

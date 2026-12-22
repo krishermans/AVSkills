@@ -1,0 +1,9 @@
+# LF everywhere, also on Windows
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ttf binary
+*.mp4 binary
+*.m4a binary
+*.wav binary

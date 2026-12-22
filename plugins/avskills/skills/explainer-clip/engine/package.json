@@ -1,0 +1,13 @@
+{
+  "name": "explainer-clips",
+  "private": true,
+  "type": "module",
+  "description": "Explainer clips built with the explainer-clip skill (AVSkills)",
+  "scripts": {
+    "clip": "node engine/clip.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.14.2",
+    "hyperframes": "0.8.144"
+  }
+}
