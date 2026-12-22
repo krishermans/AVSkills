@@ -37,7 +37,7 @@ Part of [AVSkills](https://github.com/krishermans/AVSkills). The engine derives 
    `node engine/clip.mjs <clip-folder> <lang> stills`
    and look at `out/<lang>/stills/contact-sheet.jpg` and the individual stills. Done when every scene is right in every language: nothing overlaps or falls off screen, and every element appears on its word.
 6. **Render.** `node engine/clip.mjs <clip-folder> <lang> high` writes `out/<lang>/<name>-<lang>.mp4`, a cover and a `.srt`. It takes about twice the length of the clip. Use `render` instead of `high` for a quick draft.
-7. **Recordings.** Every build rewrites `narration-<lang>.md` in the clip folder: one block per scene. The author records each block and saves it as `<clip-folder>/stem/<lang>/scene-01.m4a` (also `.wav` or `.mp3`), one per scene that has text. The next build trims silence and hangs the timing on the real durations. Without recordings the clip runs at reading speed with subtitles.
+7. **Recordings.** Every build rewrites `narration-<lang>.md` in the clip folder: one block per scene. The author records each block and saves it as `<clip-folder>/stem/<lang>/scene-01.m4a` (also `.wav` or `.mp3`), one per scene that has text. Raw phone or laptop recordings go in `stem/<lang>/raw/` instead: the skill `voice-master` cleans them and writes `stem/<lang>/scene-01.wav`. Keep only one file per scene in `stem/<lang>/`. The next build trims silence and hangs the timing on the real durations. Without recordings the clip runs at reading speed with subtitles.
 
 ## Rules the engine does not enforce
 

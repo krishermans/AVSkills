@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "avskills",
-      "description": "Explainer clips in several languages from your own source material: storyboard, build, subtitles, narration script and render.",
+      "description": "Explainer clips in several languages from your own source material: storyboard, build, subtitles, narration script and render. Plus clean, levelled narration from raw voice recordings.",
       "author": {
         "name": "Kris Hermans"
       },

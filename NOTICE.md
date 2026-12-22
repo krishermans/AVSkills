@@ -30,6 +30,12 @@ workflow in `SKILL.md`, `references/clip-format.md`, `references/narration-voice
 `engine/themes/default/fonts/` contains Inter and JetBrains Mono, each with its licence text next to it
 (`LICENSE-Inter.txt`, `LICENSE-JetBrainsMono.txt`).
 
+## DeepFilterNet (downloaded by `voice-master`, not included)
+
+`voice-master/scripts/master.mjs --setup` downloads the `deep-filter` 0.5.6 binary of
+[DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) by Hendrik Schröter from its GitHub releases (licensed MIT or
+Apache-2.0, at your option) and checks it against a fixed SHA-256. The script itself is original work of Kris Hermans.
+
 ## Runtime dependencies (installed by `npm`, not included)
 
 [HyperFrames](https://www.npmjs.com/package/hyperframes) (renders the HTML to video) and
