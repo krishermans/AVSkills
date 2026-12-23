@@ -5,7 +5,7 @@
 //
 // - copies engine/ to <project>/engine/ (an existing copy is replaced; thema/ and clips/ are never touched)
 // - creates package.json when there is none, otherwise adds the two dependencies it needs
-// - adds out/, stem/, opname/ and *.mp4 to .gitignore
+// - adds out/, stem/, opname/ and *.mp4 to .gitignore, except where it already has its own rule for them
 // - checks Node, ffmpeg and ffprobe, and tells you what is still missing
 import fs from "node:fs";
 import path from "node:path";
@@ -45,9 +45,18 @@ if (!fs.existsSync(pj)) {
 
 // 3. .gitignore
 const gi = path.join(PROJECT, ".gitignore");
-const want = ["node_modules/", "# built and rendered: comes from engine/clip.mjs; upload the videos where they belong", "clips/**/out/", "*.mp4", "# voice recordings are large: keep them elsewhere", "clips/**/stem/", "# screen recordings are large and may show private things", "clips/**/opname/"];
+// Per group: a comment and its rules. A group is left out when .gitignore already has a rule of its own for that folder
+// or file type (also a negated one, like !clips/**/stem/*/raw/): what goes in git is the project's choice.
+const groups = [
+  { own: /node_modules/, lines: ["node_modules/"] },
+  { own: /(^|\/)out(\/|$)/, lines: ["# built and rendered: comes from engine/clip.mjs; upload the videos where they belong", "clips/**/out/"] },
+  { own: /\.mp4$/, lines: ["*.mp4"] },
+  { own: /(^|\/)stem(\/|$)/, lines: ["# voice recordings are large: keep them elsewhere", "clips/**/stem/"] },
+  { own: /(^|\/)opname(\/|$)/, lines: ["# screen recordings are large and may show private things", "clips/**/opname/"] },
+];
 const have = fs.existsSync(gi) ? fs.readFileSync(gi, "utf8") : "";
-const missing = want.filter((l) => !have.split(/\r?\n/).includes(l));
+const rules = have.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+const missing = groups.filter((g) => !rules.some((l) => g.own.test(l))).flatMap((g) => g.lines);
 if (missing.length) { fs.writeFileSync(gi, have + (have && !have.endsWith("\n") ? "\n" : "") + missing.join("\n") + "\n"); console.log(".gitignore updated"); }
 
 // 4. prerequisites
