@@ -452,3 +452,26 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .rs-veldwaarde { display: grid; font-family: var(--font-code); font-weight: 700; font-size: 27px; white-space: nowrap; }
 .rs-veldwaarde > span { grid-area: 1 / 1; }
 .rs-veldring { position: absolute; inset: -6px -10px; border: 4px solid var(--accent); border-radius: 10px; }
+
+/* schermopname (soort: opname): laag naast de scène > venster (snijdt bij) > camera (zoomt) > film en markeringen.
+   --z is de zoom van de camera: lijnen delen erdoor en blijven zo even dik. --eenheid: pixels van de opname per beeldpixel. */
+.opname-laag { position: absolute; inset: 0; pointer-events: none; }
+.opname-laag.vol { background: var(--opname-achtergrond, #111317); }
+.opname-venster { position: absolute; overflow: hidden; border-radius: var(--radius); box-shadow: 0 10px 34px rgba(0,0,0,.22); background: var(--kaart); }
+.vol .opname-venster { border-radius: 0; box-shadow: none; }
+.opname-camera { position: absolute; inset: 0; transform-origin: 0 0; --z: 1; }
+.opname-camera video, .opname-merk { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.opname-merk .omkadering { fill: none; stroke: var(--opname-merk, var(--accent)); stroke-width: calc(6px * var(--eenheid) / var(--z)); }
+.opname-merk .klik { transform: scale(calc(1 / var(--z))); }
+.opname-merk .ring { fill: none; stroke: var(--opname-merk, var(--accent)); stroke-width: calc(7px * var(--eenheid)); }
+.opname-merk .punt { fill: var(--opname-merk, var(--accent)); }
+.opname-merk .dim { fill: #000; fill-rule: evenodd; }
+.opname-toetsen { position: absolute; left: 0; right: 0; bottom: 34px; height: 84px; }
+.vol .opname-toetsen { bottom: 170px; }
+.opname-toets { position: absolute; inset: 0; display: flex; justify-content: center; gap: 14px; }
+.opname-toets kbd { min-width: 84px; padding: 0 26px; display: flex; align-items: center; justify-content: center; border-radius: 14px;
+  background: rgba(20,22,27,.92); color: #fff; font-family: var(--font-tekst); font-weight: 700; font-size: 38px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.opname-wacht { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  border: 5px dashed var(--rand); border-radius: var(--radius); color: var(--tekst-zacht); font-size: 32px; }
+.opname-wacht b { font-family: var(--font-code); font-size: 36px; color: var(--tekst); }
+.opname-wacht ol { padding-left: 1.4em; line-height: 1.5; max-width: 80%; }

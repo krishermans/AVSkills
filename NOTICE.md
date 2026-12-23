@@ -15,12 +15,12 @@ Source: `plugins/tims-skills/skills/filmpje-maken/motoren/hyperframes/`, commit 
 |---|---|
 | `references/timsskills/hyperframes-motor.md`, `technieken.md`, `visualisaties.md` | **Verbatim copies** of his `MOTOR.md`, `references/technieken.md` and `references/visualisaties.md` |
 | `engine/assets/ai-label.svg` | **Verbatim copy** of his `stijl/ai-label.svg` |
-| `engine/assets/motor.css` | **Derived**: his `assets/startkit/motor.css`, with two lines changed (`z-index` on `.ondertitels` and `.voortgang`, so subtitles and progress bar sit above all scenes) |
-| `engine/runtime.js`, `engine/runtime-end.js` | **Derived** from the script in his startkit `index.html`: the `later`, `inkomend`, `plop` and `cirkel` helpers and the scene-transition setup come from there. The helpers `zet`, `schok`, `op`, `typ`, `markeer`, `plaats`, `vlieg`, `wissel`, `streep`, the subtitles and the progress bar are additions |
+| `engine/assets/motor.css` | **Derived**: his `assets/startkit/motor.css`, with two lines changed (`z-index` on `.ondertitels` and `.voortgang`, so subtitles and progress bar sit above all scenes) and the block for screen recordings (`.opname-*`) added at the end |
+| `engine/runtime.js`, `engine/runtime-end.js` | **Derived** from the script in his startkit `index.html`: the `later`, `inkomend`, `plop` and `cirkel` helpers and the scene-transition setup come from there. The helpers `zet`, `schok`, `op`, `typ`, `markeer`, `plaats`, `vlieg`, `wissel`, `streep`, the subtitles, the progress bar and the helpers for screen recordings (`beeld`, `camera`, `klik`, `kader`, `spot`, `toets`) are additions |
 | The vocabulary: scene kinds, class names, helper names | **Inherited** from his engine (Dutch), so his reference documents keep applying |
 
 Original work of Kris Hermans: `engine/clip.mjs` (building from `clip.mjs` and `anim.js`, several languages, voice
-recordings and timing, subtitles, narration script, hook-word check, themes), `engine/html.mjs`, `scripts/init.mjs`, the
+recordings and timing, subtitles, narration script, hook-word check, themes), `engine/html.mjs`, `engine/opname.mjs` (screen recordings), `scripts/init.mjs`, the
 workflow in `SKILL.md`, `references/clip-format.md`, `references/narration-voice.md`, the default theme, and the
 `kris-voice` skill. Its `slop-en.md` was distilled from `humanizer` (softaworks/agent-toolkit),
 `writing-clearly-and-concisely` (Strunk) and `no-ai-slop` (petergyang, MIT), as stated in that file.

@@ -36,3 +36,27 @@ export const kop = (sid, titel) => `<div class="kop" id="${sid}-kop"><div class=
 export const wis = (id, a, b) => `<span class="wis" id="${id}"><span class="a" id="${id}-a">${a}</span><span class="b" id="${id}-b" style="opacity:0">${b}</span></span>`;
 
 export const aiLabel = (tekst) => `<div class="ai-label"><img src="ai-label.svg" alt=""><span>${tekst}</span></div>`;
+
+
+// ---------- screen recordings (scene field `opname`) ----------
+// Does a point [x, y] or area [x, y, w, h] lie inside the picture?
+export const binnen = ([x, y, w = 0, h = 0], f) => [x, y, w, h].every(Number.isFinite) && x >= 0 && y >= 0 && w >= 0 && h >= 0 && x + w <= f.w && y + h <= f.h;
+
+// Where the recording stands on the 1920x1080 stage: "venster" (a card between header and subtitles) or "vol" (full screen).
+export function opnameVak({ w, h }, weergave, metKop) {
+  if (!["venster", "vol"].includes(weergave)) throw new Error(`weergave "${weergave}" does not exist (venster, vol)`);
+  const vol = weergave === "vol", top = vol ? 0 : metKop ? 216 : 84, ruimte = vol ? [1920, 1080] : [1620, 906 - top];
+  const s = Math.min(ruimte[0] / w, ruimte[1] / h), b = Math.round(w * s), d = Math.round(h * s);
+  return { x: Math.round((1920 - b) / 2), y: Math.round(top + (ruimte[1] - d) / 2), w: b, h: d, vol };
+}
+
+// The layer: window (clips) > camera (moves and scales) > film + marks. The marks are one svg in pixels of the recording.
+export const opnameLaag = (sid, { info }, doos, { film, wacht, stappen }) => `<div id="${sid}-opname" class="opname-laag${doos.vol ? " vol" : ""}" style="opacity:0">
+  <div class="opname-venster" style="left:${doos.x}px;top:${doos.y}px;width:${doos.w}px;height:${doos.h}px">
+    <div class="opname-camera" id="${sid}-camera">
+      ${film || `<div class="opname-wacht"><b>${esc(wacht)}</b>${stappen.length ? `<ol>${stappen.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div>`}
+      <svg class="opname-merk" id="${sid}-merk" viewBox="0 0 ${info.w} ${info.h}" style="--eenheid:${info.w / doos.w}"></svg>
+    </div>
+    <div class="opname-toetsen" id="${sid}-toetsen"></div>
+  </div>
+</div>`;

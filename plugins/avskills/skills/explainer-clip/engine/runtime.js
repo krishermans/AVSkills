@@ -93,6 +93,80 @@ function wissel(id, t) {
 }
 const streep = (sel, t) => zet(sel, { strokeDashoffset: 1 }, { strokeDashoffset: 0, autoRound: false, duration: 0.4, ease: "power1.inOut" }, t);
 
+// ---------- schermopname (scène met `opname`) ----------
+// Plaatsen zijn pixels van de opname: een punt [x, y] of een vak [x, y, breedte, hoogte], eventueel per taal.
+const perTaal = (v) => (v && typeof v === "object" && !Array.isArray(v) && T.taal in v ? v[T.taal] : v);
+let merkNr = 0;
+const merk = (sid, svg) => { $(`#${sid}-merk`).insertAdjacentHTML("beforeend", svg); };
+
+// Tijd in de clip waarop de opname op seconde `sec` staat. In een weggeknipt stuk: het punt van de knip.
+function beeld(sid, sec) {
+  const s = S[sid], st = s.film.stukken;
+  sec = perTaal(sec);
+  for (const [k, p] of st.entries()) {
+    if (sec < p.m) return r(s.t0 + p.a);
+    // op de grens telt het volgende stuk: het beeld kan nog stilstaan tot het koppelpunt
+    if (sec < p.m2 - 1e-6 || k === st.length - 1) return r(s.t0 + Math.min(p.b, p.a + (sec - p.m) / p.snel));
+  }
+  return r(s.t0 + s.beurt / 2); // nog geen opname
+}
+
+// Camera naar een vak (of null: alles) vanaf t. Roep ze per scène in de volgorde van de tijd aan.
+const camStand = {};
+function camera(sid, vak, t, duur = 0.9, maxZoom = 4) {
+  const f = S[sid].film, d = f.doos, k = d.w / f.w, van = camStand[sid] ?? { x: 0, y: 0, z: 1 };
+  vak = perTaal(vak);
+  let naar = { x: 0, y: 0, z: 1 };
+  if (vak) {
+    const [x, y, w, h] = vak.map((v) => v * k);
+    const z = Math.max(1, Math.min(maxZoom, (0.86 * d.w) / Math.max(w, 1), (0.86 * d.h) / Math.max(h, 1)));
+    const klem = (v, maat) => r(Math.min(0, Math.max(maat - z * maat, v)));
+    naar = { x: klem(d.w / 2 - z * (x + w / 2), d.w), y: klem(d.h / 2 - z * (y + h / 2), d.h), z: r(z) };
+  }
+  camStand[sid] = naar;
+  const css = (c) => ({ x: c.x, y: c.y, scale: c.z, "--z": c.z });
+  zet(`#${sid}-camera`, css(van), { ...css(naar), duration: duur, ease: "power2.inOut" }, t);
+}
+
+// Muisklik op [x, y]: een stip en een ring die uitdeint.
+function klik(sid, punt, t) {
+  const [x, y] = perTaal(punt), e = S[sid].film.w / S[sid].film.doos.w, id = `${sid}-klik${merkNr++}`;
+  merk(sid, `<g class="klik" style="transform-origin:${x}px ${y}px"><circle class="punt" id="${id}-p" cx="${x}" cy="${y}" r="${r(20 * e)}" opacity="0"/><circle class="ring" id="${id}-r" cx="${x}" cy="${y}" r="${r(14 * e)}" opacity="0"/></g>`);
+  zet(`#${id}-p`, { opacity: 0 }, { opacity: 0.55, duration: 0.08 }, t - 0.08);
+  zet(`#${id}-p`, { opacity: 0.55 }, { opacity: 0, duration: 0.45, ease: "power1.in" }, t + 0.15);
+  zet(`#${id}-r`, { opacity: 0 }, { opacity: 1, duration: 0.05 }, t);
+  later(`#${id}-r`, { attr: { r: r(14 * e) } }, { attr: { r: r(58 * e) }, duration: 0.7, ease: "power2.out" }, t);
+  zet(`#${id}-r`, { opacity: 1 }, { opacity: 0, duration: 0.4 }, t + 0.35);
+}
+
+// Kader dat zich rond een vak tekent; blijft staan tot tUit (of het einde van de scène).
+function kader(sid, vak, t, tUit) {
+  const [x, y, w, h] = perTaal(vak), e = S[sid].film.w / S[sid].film.doos.w, m = 6 * e, id = `${sid}-kader${merkNr++}`;
+  merk(sid, `<rect class="omkadering" id="${id}" x="${r(x - m)}" y="${r(y - m)}" width="${r(w + 2 * m)}" height="${r(h + 2 * m)}" rx="${r(8 * e)}" pathLength="1" stroke-dasharray="1" opacity="0"/>`);
+  zet(`#${id}`, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t);
+  later(`#${id}`, { strokeDashoffset: 1 }, { strokeDashoffset: 0, autoRound: false, duration: 0.5, ease: "power1.inOut" }, t);
+  if (tUit !== undefined) zet(`#${id}`, { opacity: 1 }, { opacity: 0, duration: 0.25 }, tUit);
+}
+
+// Alles buiten het vak dimt, tot tUit (of het einde van de scène).
+function spot(sid, vak, t, tUit, sterkte = 0.55) {
+  const f = S[sid].film, [x, y, w, h] = perTaal(vak), id = `${sid}-spot${merkNr++}`;
+  merk(sid, `<path class="dim" id="${id}" d="M0 0H${f.w}V${f.h}H0Z M${x} ${y}h${w}v${h}h${-w}Z" opacity="0"/>`);
+  zet(`#${id}`, { opacity: 0 }, { opacity: sterkte, duration: 0.4 }, t);
+  if (tUit !== undefined) zet(`#${id}`, { opacity: sterkte }, { opacity: 0, duration: 0.3 }, tUit);
+}
+
+// Sneltoets onderaan het venster: "Cmd+S" of ["Ctrl", "+"].
+function toets(sid, toetsen, t, tUit = t + 1.8) {
+  toetsen = perTaal(toetsen);
+  const lijst = Array.isArray(toetsen) ? toetsen : toetsen.split("+"), id = `${sid}-toets${merkNr++}`, el = document.createElement("div");
+  el.className = "opname-toets"; el.id = id;
+  for (const x of lijst) el.appendChild(document.createElement("kbd")).textContent = x.trim();
+  $(`#${sid}-toetsen`).appendChild(el);
+  inkomend(`#${id}`, t);
+  weg(`#${id}`, tUit);
+}
+
 // ---------- overgangen ----------
 const lijst = [...document.querySelectorAll(".scene")];
 for (const [i, el] of lijst.entries()) {
@@ -102,6 +176,14 @@ for (const [i, el] of lijst.entries()) {
   if (!laatste) {
     zet(id, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power1.out" }, s.t0 + s.beurt - 0.05);
     zet(id, { y: 0, scale: 1 }, { y: -40, scale: 0.97, duration: OVERLAP, ease: "power2.in" }, s.t0 + s.beurt - 0.05);
+  }
+  if ($(id + "-opname")) { // de laag met de opname beweegt mee met haar scène; beeldvullend enkel vervagen
+    const laag = id + "-opname", vol = $(laag).classList.contains("vol");
+    zet(laag, vol ? { opacity: 0 } : van, vol ? { opacity: 1, duration: 0.4 } : { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }, s.t0);
+    if (!laatste) {
+      zet(laag, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power1.out" }, s.t0 + s.beurt - 0.05);
+      if (!vol) zet(laag, { y: 0, scale: 1 }, { y: -40, scale: 0.97, duration: OVERLAP, ease: "power2.in" }, s.t0 + s.beurt - 0.05);
+    }
   }
   if ($(id + "-kop")) inkomend(id + "-kop", s.t0 + 0.2);
   if ($(id + "-streep")) zet(id + "-streep", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, s.t0 + 0.45);
