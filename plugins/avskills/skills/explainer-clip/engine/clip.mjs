@@ -10,7 +10,8 @@
 //
 // A clip folder holds clip.mjs (scenes, text per language, html per scene) and anim.js (animation per scene);
 // optionally clip.css (styles for this clip only).
-// Recordings: <clip-folder>/stem/<lang>/scene-01.m4a (or .wav/.mp3), one per scene that has text.
+// Recordings: <clip-folder>/stem/<lang>/raw/scene-01.m4a, one per scene that has text. The skill voice-master cleans them
+// and writes stem/<lang>/scene-01.wav, which the build uses. A finished recording can go in stem/<lang>/ directly.
 // Screen recordings: <clip-folder>/opname/scene-03.mov, or opname/<lang>/scene-03.mov, for scenes with an `opname` field.
 // Theme: --theme=, else `export const thema` in clip.mjs (relative to the clip folder), else "default".
 // A theme is a folder with thema.css (+ fonts, images, optional theme.json {"footerLogo": "file.svg"}).
@@ -86,16 +87,27 @@ const probe = (f) => +execFileSync("ffprobe", ["-v", "error", "-show_entries", "
 const STIL = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.1";
 const stemBron = path.join(CLIP, "stem", taal);
 const opnames = fs.existsSync(stemBron) ? fs.readdirSync(stemBron) : [];
+// raw recordings, and the cleaned version voice-master makes of each (the later of mtime and ctime: a copied file keeps its old mtime)
+const RUW = path.join(stemBron, "raw");
+const ruw = fs.existsSync(RUW) ? fs.readdirSync(RUW) : [];
+const sinds = (f) => { const s = fs.statSync(f); return Math.max(s.mtimeMs, s.ctimeMs); };
+const teDoen = [];
 let metStem = 0;
 SCENES.forEach((s, i) => {
   const nr = String(i + 1).padStart(2, "0");
-  const bron = opnames.find((f) => f.startsWith(`scene-${nr}.`));
+  const ruwe = s.tekst && ruw.find((f) => f.startsWith(`scene-${nr}.`));
+  const schoon = ruwe && opnames.includes(`scene-${nr}.wav`) ? `scene-${nr}.wav` : null;
+  if (ruwe && (!schoon || sinds(path.join(RUW, ruwe)) > fs.statSync(path.join(stemBron, schoon)).mtimeMs)) teDoen.push(`raw/${ruwe}`);
+  const bron = schoon ?? opnames.find((f) => f.startsWith(`scene-${nr}.`));
   if (!bron || !s.tekst) return;
   s.audio = `stem/s${i}.mp3`;
   execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", path.join(stemBron, bron), "-af",
-    `${STIL},areverse,${STIL},areverse,loudnorm=I=-16:TP=-1.5`, "-ar", "44100", "-ac", "1", "-b:a", "128k", path.join(OUT, s.audio)]);
+    `${STIL},areverse,${STIL},areverse${schoon ? "" : ",loudnorm=I=-16:TP=-1.5"}`, // voice-master already set the loudness
+    "-ar", "44100", "-ac", "1", "-b:a", "128k", path.join(OUT, s.audio)]);
   metStem++;
 });
+
+if (teDoen.length) console.warn(`voice (${taal}): not cleaned yet, or newer than the cleaned version: ${teDoen.join(", ")}\n  run voice-master with --update on ${path.relative(process.cwd(), RUW)}, then build again`);
 
 // ---------- timing: every step hangs on a word ----------
 let t = 0;
@@ -181,7 +193,7 @@ fs.writeFileSync(path.join(OUT, `${naam}-${taal}.srt`), stukken.map((z, k) => `$
 // ---------- narration script ----------
 const KOP = { nl: ["Inspreektekst", "Neem elk blok apart op, met een tel stilte voor en na, en zet het bestand in"], en: ["Narration script", "Record each block separately, with a second of silence before and after, and put the file in"] }[taal] ?? ["Narration script", "Record each block separately, with a second of silence before and after, and put the file in"];
 fs.writeFileSync(path.join(CLIP, `narration-${taal}.md`),
-  `# ${KOP[0]}: ${L(titel)}\n\n${KOP[1]} \`stem/${taal}/\`.\n\n` +
+  `# ${KOP[0]}: ${L(titel)}\n\n${KOP[1]} \`stem/${taal}/raw/\`.\n\n` +
   SCENES.map((s, i) => s.tekst ? `## ${i + 1}. \`scene-${String(i + 1).padStart(2, "0")}.m4a\`\n\n${L(s.tekst)}\n${s.notitie ? `\n*${L(s.notitie)}*\n` : ""}` : "").filter(Boolean).join("\n"));
 
 // ---------- recording script ----------

@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "avskills",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Skills for audio and video work: explainer clips in several languages from your own source material (storyboard, build, subtitles, narration script, render) and clean, levelled narration from raw voice recordings.",
   "author": {
     "name": "Kris Hermans"

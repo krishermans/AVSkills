@@ -24,6 +24,7 @@ It needs Node.js 22 or newer, ffmpeg, and the DeepFilterNet binary. If the scrip
 | `--pause <dB>` | `18` | How much softer clicks, breaths and noise between phrases become. `0` is off |
 | `--eq <0..1>` | `0.7` | How far the tone moves towards the target. `0` is off |
 | `--basic` | off | ffmpeg's denoiser instead of DeepFilterNet |
+| `--update` | off | Only recordings that have no output yet, or are newer than it |
 | `--force` | off | Replace existing output |
 
 Without `-o` the result is `<name>-master.wav` next to the source. From a folder called `raw/` it goes to the folder above, under the same name. A recording is never overwritten.
@@ -41,8 +42,8 @@ After that the commands and options are the same. If DeepFilterNet does not run,
 ## For an explainer-clip
 
 1. The raw recordings go in `<clip-folder>/stem/<lang>/raw/scene-01.m4a`, and so on.
-2. `node <this-skill>/scripts/master.mjs <clip-folder>/stem/<lang>/raw` writes `stem/<lang>/scene-01.wav`, and so on. Process all scenes of a clip with the same options, so they sound alike.
-3. If `stem/<lang>/` also holds an older `scene-01.m4a`, the engine may pick that one. Ask the user before you move it to `raw/`.
+2. `node <this-skill>/scripts/master.mjs <clip-folder>/stem/<lang>/raw --update` writes `stem/<lang>/scene-01.wav`, and so on. Process all scenes of a clip with the same options, so they sound alike; to change the options, run all of them again with `--force`.
+3. If `stem/<lang>/` also holds an older `scene-01.m4a`, the build ignores it as long as the scene has a recording in `raw/`.
 4. Build the clip as usual. This skill leaves all silences alone; the engine itself trims the silence before the first and after the last word of each scene, never the pauses in between.
 
 ## The chain

@@ -13,6 +13,7 @@
 //   --eq <0..1>               how far the tone moves towards the target curve (default 0.7, 0 = off)
 //   --basic                   ffmpeg's own denoiser instead of DeepFilterNet
 //   --ab                      also write <name>-ab.wav: the original at equal loudness, then the result
+//   --update                  only recordings without output or newer than it (replaces that output)
 //   --force                   overwrite existing output
 //
 // The timing never changes: nothing is cut, output and input have the same number of samples.
@@ -273,7 +274,7 @@ try {
   a = parseArgs({ allowPositionals: true, options: {
     out: { type: "string", short: "o" }, lufs: { type: "string", default: "-16" }, denoise: { type: "string", default: "100" },
     pause: { type: "string", default: "18" }, eq: { type: "string", default: "0.7" }, basic: { type: "boolean" }, ab: { type: "boolean" },
-    force: { type: "boolean" }, setup: { type: "boolean" }, help: { type: "boolean", short: "h" },
+    force: { type: "boolean" }, update: { type: "boolean" }, setup: { type: "boolean" }, help: { type: "boolean", short: "h" },
   } });
 } catch (e) { die(e.message); }
 const v = a.values;
@@ -305,12 +306,19 @@ const target = (src) => {
   if (v.out) return path.join(path.resolve(v.out), `${name}.wav`);
   return path.basename(dir) === "raw" ? path.join(path.dirname(dir), `${name}.wav`) : path.join(dir, `${name}-master.wav`);
 };
+if (v.update) {
+  // the later of mtime and ctime: a recording that was copied in keeps its old mtime
+  const fresh = (s) => { const t = target(s), i = fs.statSync(s); return t !== s && fs.existsSync(t) && fs.statSync(t).mtimeMs >= Math.max(i.mtimeMs, i.ctimeMs); };
+  const todo = jobs.filter((s) => !fresh(s));
+  if (todo.length < jobs.length) console.log(`up to date: ${jobs.length - todo.length} of ${jobs.length}`);
+  jobs.splice(0, jobs.length, ...todo);
+}
 const seen = new Map();
 for (const s of jobs) {
   const t = target(s);
   if (t === s) die(`output would overwrite the recording: ${s}`);
   if (seen.has(t)) die(`${path.basename(s)} and ${path.basename(seen.get(t))} would both become ${t}`);
-  if (fs.existsSync(t) && !v.force) die(`${t} exists; add --force to replace it`);
+  if (fs.existsSync(t) && !v.force && !v.update) die(`${t} exists; add --force to replace it, or --update to do only new and changed recordings`);
   seen.set(t, s);
 }
 let failed = 0;

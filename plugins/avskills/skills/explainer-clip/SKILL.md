@@ -38,7 +38,9 @@ Part of [AVSkills](https://github.com/krishermans/AVSkills). The engine derives 
    `node engine/clip.mjs <clip-folder> <lang> stills`
    and look at `out/<lang>/stills/contact-sheet.jpg` (many stills: `contact-sheet-1.jpg`, `-2.jpg`, …) and the individual stills. Done when every scene is right in every language: nothing overlaps or falls off screen, and every element appears on its word.
 6. **Render.** `node engine/clip.mjs <clip-folder> <lang> high` writes `out/<lang>/<name>-<lang>.mp4`, a cover and a `.srt`. It takes about twice the length of the clip. Use `render` instead of `high` for a quick draft.
-7. **Recordings.** Every build rewrites `narration-<lang>.md` in the clip folder: one block per scene. The author records each block and saves it as `<clip-folder>/stem/<lang>/scene-01.m4a` (also `.wav` or `.mp3`), one per scene that has text. Raw phone or laptop recordings go in `stem/<lang>/raw/` instead: the skill `voice-master` cleans them and writes `stem/<lang>/scene-01.wav`. Keep only one file per scene in `stem/<lang>/`. The next build trims silence and hangs the timing on the real durations. Without recordings the clip runs at reading speed with subtitles.
+7. **Voice recordings.** Every build rewrites `narration-<lang>.md` in the clip folder: one block per scene. The author records each block and saves it as `<clip-folder>/stem/<lang>/raw/scene-01.m4a` (also `.wav` or `.mp3`), one per scene that has text. **Always clean them with the skill `voice-master` before you build**: load that skill, then run its `scripts/master.mjs <clip-folder>/stem/<lang>/raw --update`. It writes `stem/<lang>/scene-01.wav`, handles only new and changed recordings, and its warnings (clipping, noise) go to the author. The build uses the cleaned files, reports recordings that still need cleaning, trims the silence at both ends and hangs the timing on the real durations. Without recordings the clip runs at reading speed with subtitles.
+   - Recordings the author put in `stem/<lang>/` itself: an `.m4a` or `.mp3` with no counterpart in `raw/` is most likely raw. Move it to `raw/`, say so, and clean it. For a `.wav` ask whether it is already finished; finished audio stays where it is.
+   - Let the author listen to the first cleaned scene before you render. Use the same options for all scenes of a clip.
 8. **Screen recordings.** For a scene with an `opname` field every build writes `recording-<lang>.md`; the author records (no sound) and saves `<clip-folder>/opname/scene-03.mov`. Until then the scene shows a placeholder. Then follow `references/screen-recordings.md`.
 
 ## Rules the engine does not enforce
@@ -56,6 +58,7 @@ Part of [AVSkills](https://github.com/krishermans/AVSkills). The engine derives 
 
 ## When something goes wrong
 
+- `voice (<lang>): not cleaned yet, or newer …`: run `voice-master` as in step 7 and build again. Do not render a final video while this message is there.
 - `recording of s3: …` or `recordings: …`: an anchor, area or helper does not fit the recording; the message names it. See `references/screen-recordings.md`.
 - `hook words not found in the text (<lang>)`: a word in an `op(...)` is not in that language's narration. Fix the hook word or the text.
 - `language "<x>" is not in the titel of clip.mjs`: add that language to `titel` and to each scene's `tekst`.
