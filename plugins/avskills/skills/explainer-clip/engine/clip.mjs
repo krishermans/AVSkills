@@ -25,6 +25,7 @@ import { execFileSync } from "node:child_process";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import * as h from "./html.mjs";
 import * as film from "./opname.mjs";
+import { verdeel } from "./ondertitels.mjs";
 
 const MOTOR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(MOTOR);
@@ -171,18 +172,10 @@ SCENES.forEach((s, i) => {
   film.monteer({ film: bron, info, stukken: s.film.stukken, vervaag, uit: path.join(OUT, s.film.src) });
 });
 
-// ---------- subtitles: chunks of at most 7 words ----------
+// ---------- subtitles: chunks of at most 7 words, see ondertitels.mjs ----------
 const stukken = [];
 for (const s of SCENES) {
-  const eigen = [];
-  let stuk = [];
-  const sluit = () => { if (stuk.length) eigen.push({ van: stuk[0][1], woorden: stuk.map((w) => w[0]) }); stuk = []; };
-  s.woorden.forEach((w, k) => {
-    stuk.push(w);
-    const einde = /[.?!:]$/.test(w[0]), komma = /,$/.test(w[0]), rest = s.woorden.length - k - 1;
-    if ((einde && stuk.length >= 2) || (komma && stuk.length >= 4 && rest >= 3) || (stuk.length >= 7 && rest >= 2)) sluit();
-  });
-  sluit();
+  const eigen = verdeel(s.woorden).map((deel) => ({ van: deel[0][1], woorden: deel.map((w) => w[0]) }));
   eigen.forEach((z, k) => { z.eind = k + 1 < eigen.length ? eigen[k + 1].van : r(s.stemEind + 0.4); });
   stukken.push(...eigen);
 }

@@ -14,7 +14,7 @@ Part of [AVSkills](https://github.com/krishermans/AVSkills). The engine derives 
 | Path (relative to this skill) | What |
 |---|---|
 | `scripts/init.mjs` | Copies `engine/` into a project and sets up `package.json` and `.gitignore`. Also the way to update the engine in a project. |
-| `engine/` | The engine: `clip.mjs` (build and render), `html.mjs` (scene building blocks), `opname.mjs` (screen recordings), `runtime.js` (timeline helpers), `assets/` (base stylesheet), `themes/default/` |
+| `engine/` | The engine: `clip.mjs` (build and render), `html.mjs` (scene building blocks), `opname.mjs` (screen recordings), `ondertitels.mjs` (subtitle chunks), `runtime.js` (timeline helpers), `assets/` (base stylesheet), `themes/default/` |
 | `references/clip-format.md` | The contract of `clip.mjs` and `anim.js`, the helpers, themes, and a glossary of the engine's (Dutch) vocabulary. **Read before writing a clip.** |
 | `references/screen-recordings.md` | Screencast scenes: the recording script, finding the clicks, tying the recording to the words, zoom and marks. **Read before planning or building a scene with a screen recording.** |
 | `references/narration-voice.md` | How to write narration in the author's own voice: finding the voice, the checks, handling corrections. **Read before writing any narration, so before the storyboard.** |
