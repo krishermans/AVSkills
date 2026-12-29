@@ -1,13 +1,13 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "avskills",
-  "version": "0.4.4",
-  "description": "Skills for audio and video work: explainer clips in several languages from your own source material (storyboard, build, subtitles, narration script, render) and clean, levelled narration from raw voice recordings.",
+  "version": "0.5.0",
+  "description": "Skills for audio and video work: explainer clips in several languages from your own source material (storyboard, build, subtitles, narration script, render) and clean, levelled narration from raw voice recordings. Upload the finished clips to YouTube playlists.",
   "author": {
     "name": "Kris Hermans"
   },
   "homepage": "https://github.com/krishermans/AVSkills",
   "repository": "https://github.com/krishermans/AVSkills",
   "license": "MIT",
-  "keywords": ["video", "explainer", "education", "subtitles", "narration", "audio", "denoise", "hyperframes"]
+  "keywords": ["video", "explainer", "education", "subtitles", "narration", "audio", "denoise", "hyperframes", "youtube"]
 }
