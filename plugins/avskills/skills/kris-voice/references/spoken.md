@@ -32,3 +32,8 @@ The rest of this file works that rule out. It is a first version, not yet confir
 ## Author corrections
 
 Verbatim, before → after, with date and clip, newest at the bottom.
+
+### 2026-12-30, clip 01-07-01 Debugging a red test (opening)
+
+- en: "A red test. Do you start changing code until it turns green?" → "You encounter a red test. Do you start changing code until it turns green?"
+- nl: "Verander je dan maar iets in je code, tot hij groen is?" → "Verander je dan maar op goed geluk iets in je code, tot hij groen is?"
